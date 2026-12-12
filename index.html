@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>응급실 없는 1년 반, 도시가 먼저 움직입니다 — 시뮬레이터 v2</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--ink:#14202e;--sub:#5b6878;--line:#dfe4ea;--bg:#f5f7f9;--now:#b4432f;--new:#1d6b4f;--accent:#1f4e8c;--warm:#e8a33d}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+header{background:#13263f;color:#fff;padding:22px 28px 18px}
+header h1{margin:0;font-size:25px;letter-spacing:-.3px}
+header p{margin:6px 0 0;color:#c9d5e3;font-size:14.5px}
+.ver{float:right;font-size:12px;color:#9fb2c8;text-align:right}
+main{max-width:1240px;margin:0 auto;padding:18px 20px 40px}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 4px}
+h2 small{font-weight:400;color:var(--sub);font-size:13px;margin-left:6px}
+.lead{color:var(--sub);font-size:13.5px;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fbfcfd}
+.kpi b{display:block;font-size:22px;letter-spacing:-.4px}
+.kpi span{font-size:12.5px;color:var(--sub)}
+.kpi i{display:block;font-style:normal;font-size:11px;color:#8a95a3;margin-top:3px}
+.grid2{display:grid;grid-template-columns:1.05fr 1fr;gap:16px}
+#map{height:420px;border-radius:10px;border:1px solid var(--line)}
+.legend{font-size:12px;color:var(--sub);margin-top:6px}
+.legend span{display:inline-block;margin-right:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}
+th{color:var(--sub);font-weight:600;background:#f8fafb}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px;margin-bottom:12px}
+.ctrl label{font-size:12.5px;color:var(--sub);display:block}
+.ctrl select,.ctrl input[type=range]{width:100%}
+.ctrl output{font-weight:700;color:var(--ink)}
+.seg{display:flex;gap:0;margin:2px 0 4px}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;padding:9px 6px;font-size:14px;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.band{margin:10px 0 2px}
+.band .lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.band .lab b{font-size:16px}
+.bar{display:flex;height:34px;border-radius:7px;overflow:hidden;background:#eef1f4}
+.bar div{height:100%;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#fff;white-space:nowrap;overflow:hidden;border-right:1px solid rgba(255,255,255,.5)}
+.keys{font-size:12px;color:var(--sub);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.big{display:flex;gap:14px;align-items:stretch;margin-top:12px}
+.big .box{flex:1;border-radius:10px;padding:12px 14px}
+.big .now{background:#fbefec}.big .new{background:#e8f4ee}.big .diff{background:#eaf0f8}
+.big b{display:block;font-size:26px}
+.big span{font-size:12.5px;color:var(--sub)}
+ol.pipe{margin:8px 0 0;padding-left:0;list-style:none;font-size:13.5px}
+ol.pipe li{display:grid;grid-template-columns:70px 130px 1fr;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+ol.pipe li .t{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
+ol.pipe li .w{font-weight:700}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;background:#eef1f4;color:var(--sub);margin-left:4px}
+.tag.as{background:#fff4dc;color:#8a5a00}
+.tag.real{background:#e3f1ea;color:#1d6b4f}
+canvas{max-width:100%}
+.note{font-size:12px;color:#7a8592}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--sub)}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.ctrl{grid-template-columns:1fr 1fr}.big{flex-direction:column}ol.pipe li{grid-template-columns:60px 1fr}ol.pipe li .w{grid-column:2}ol.pipe li span:last-child{grid-column:1/3}}
+</style>
+</head>
+<body>
+<header>
+ <div class="ver">시뮬레이터 v2.0 · 2026-12-12<br>데이터: 공공데이터포털 7종 + OSRM 경로</div>
+ <h1>응급실 없는 1년 반, 도시가 먼저 움직입니다</h1>
+ <p>야간 진료 안내부터 승강기까지, 따로 움직이던 도시 서비스를 차례로 잇는 AI — 부산 강서구(에코델타시티·명지) 시뮬레이터</p>
+</header>
+<main>
+
+<section>
+ <h2>이 도시의 지금 <small>공공데이터로 확인한 사실</small></h2>
+ <p class="lead">2026년 6월부터 부산 강서구는 16개 구·군 중 유일하게 응급실이 없는 구가 되었습니다(2027년 말 명지 종합병원 개원 예정까지 약 1년 반). 아래 숫자는 이 페이지가 공공데이터와 도로망 경로 계산으로 직접 낸 값입니다.</p>
+ <div class="kpis" id="kpis"></div>
+</section>
+
+<section class="grid2">
+ <div>
+  <h2>가장 가까운 응급실은 강 건너편 <small>OSRM 도로망 경로</small></h2>
+  <p class="lead">출발 지점에서 지역응급의료센터 이상 8곳, 관내 달빛어린이병원 2곳·공공심야약국까지 실제 도로 경로입니다.</p>
+  <div id="map"></div>
+  <div class="legend"><span><i class="dot" style="background:#b4432f"></i>응급의료센터(강 건너·김해)</span><span><i class="dot" style="background:#1d6b4f"></i>관내 열린 진료</span><span><i class="dot" style="background:#777"></i>2026년 5월까지 운영한 관내 응급실</span><span><i class="dot" style="background:#1f4e8c"></i>출발 지점</span></div>
+ </div>
+ <div>
+  <h2>출발 지점별 소요시간 <small>교통 혼잡 없는 기준</small></h2>
+  <div class="seg" id="oriSeg"></div>
+  <table id="rtab"><thead><tr><th>도착지</th><th>구분</th><th class="n">거리</th><th class="n">시간</th></tr></thead><tbody></tbody></table>
+  <p class="note">OSRM(OpenStreetMap 도로망) 자유흐름 소요시간, 2026-12-12 조회. 실제 밤·출퇴근 정체는 아래 시뮬레이터의 「교량 구간 혼잡」으로 조정합니다.</p>
+ </div>
+</section>
+
+<section>
+ <h2>시뮬레이터 — 「지금(따로따로)」과 「제안(차례로)」 <small>조건을 바꾸면 바로 다시 계산</small></h2>
+ <p class="lead">같은 상황을 두 줄의 시간 띠로 비교합니다. 「지금」은 가족·119·단지·병원이 각자 움직이는 오늘의 흐름, 「제안」은 도시 통합플랫폼이 상황에 맞춰 서비스를 차례로 움직이는 흐름입니다. 병원 선정과 의학적 판단은 지금처럼 119와 의료진이 합니다.</p>
+ <div class="seg" id="scSeg"></div>
+ <div class="ctrl" style="margin-top:12px">
+  <div><label>출발 지점</label><select id="ori"></select></div>
+  <div><label>요일</label><select id="day"><option value="wd">평일</option><option value="we">토·일·공휴일</option></select></div>
+  <div><label>시각 <output id="hv"></output></label><input id="hour" type="range" min="0" max="23.5" step="0.5" value="22"></div>
+  <div><label>교량 구간 혼잡(배) <output id="cgv"></output> <span class="tag as">가정</span></label><input id="cong" type="range" min="1" max="2.5" step="0.1" value="1.3"></div>
+  <div class="scA"><label>자가용</label><select id="car"><option value="1">있음</option><option value="0">없음(택시·수요응답 교통)</option></select></div>
+  <div class="scA"><label>야간 비대면진료 연결 <span class="tag as">가정</span></label><select id="tele"><option value="1">가능(2026-12-24 제도 시행 후)</option><option value="0">불가</option></select></div>
+  <div class="scB"><label>단지 <span class="tag real">공동주택현황</span></label><select id="cx"></select></div>
+  <div class="scB"><label>환자 층 <output id="flv"></output></label><input id="floor" type="range" min="2" max="24" step="1" value="15"></div>
+  <div class="scB"><label>로봇의 승강기 사용률(%) <output id="rbv"></output> <span class="tag as">가정</span></label><input id="robot" type="range" min="0" max="60" step="5" value="20"></div>
+  <div class="scB"><label>구급대 도착 예측 오차(±초) <output id="sgv"></output></label><input id="sigma" type="range" min="10" max="90" step="5" value="30"></div>
+  <div class="scB"><label>신고→구급차 단지 도착(분) <output id="dpv"></output> <span class="tag as">가정</span></label><input id="disp" type="range" min="5" max="20" step="1" value="9"></div>
+ </div>
+ <div class="band"><div class="lab"><span id="lNow">지금 — 따로따로</span><b id="tNow"></b></div><div class="bar" id="bNow"></div></div>
+ <div class="band"><div class="lab"><span>제안 — 도시가 차례로</span><b id="tNew"></b></div><div class="bar" id="bNew"></div></div>
+ <div class="keys" id="keys"></div>
+ <div class="big">
+  <div class="box now"><span>지금: 끝까지 걸리는 시간</span><b id="kNow"></b><span id="kNowS"></span></div>
+  <div class="box new"><span>제안: 끝까지 걸리는 시간</span><b id="kNew"></b><span id="kNewS"></span></div>
+  <div class="box diff"><span>줄어드는 시간</span><b id="kDiff"></b><span id="kDiffS"></span></div>
+ </div>
+ <h2 style="margin-top:16px;font-size:15.5px">통합플랫폼이 차례로 움직인 것 <small>제안 흐름의 실행 기록</small></h2>
+ <ol class="pipe" id="pipe"></ol>
+</section>
+
+<section class="grid2">
+ <div>
+  <h2>시각별로 관내에서 열려 있는 진료 <small>지정 현황 원문의 운영시간</small></h2>
+  <canvas id="hourChart" width="560" height="230"></canvas>
+  <p class="note">달빛어린이병원 2곳(평일 23시까지, 토·일·공휴일 9~18시), 공공심야약국 1곳(밤 10시~새벽 1시). 비대면진료는 2026-12-24 제도 시행 후 연결 가능할 때 점선으로 표시.</p>
+ </div>
+ <div>
+  <h2>1년 반 동안 쌓이는 효과 <small>규모 가정을 바꿔 보세요</small></h2>
+  <div class="ctrl" style="grid-template-columns:1fr 1fr">
+   <div><label>밤 시간(18~24시) 아이 경증 상황, 하룻밤 건수 <output id="nv"></output> <span class="tag as">가정</span></label><input id="nightN" type="range" min="1" max="30" step="1" value="6"></div>
+   <div><label>관내 진료로 해결되는 비율(%) <output id="sv"></output> <span class="tag as">가정</span></label><input id="share" type="range" min="10" max="90" step="5" value="50"></div>
+  </div>
+  <table id="cum"></table>
+  <p class="note">548일(2026년 6월~2027년 말 개원 예정, 약 1년 반) 기준. 시각별 해결 가능 여부는 위 운영시간과 시뮬레이터 조건으로 계산하고, 건수·비율은 가정입니다.</p>
+ </div>
+</section>
+
+<section class="grid2">
+ <div>
+  <h2>AI 부품 ① 승강기를 언제 부를까 <small>몬테카를로 2,000회</small></h2>
+  <p class="lead">너무 일찍 부르면 주민이 승강기를 못 쓰고, 늦게 부르면 구급대가 기다립니다. 예측 오차에 맞춰 「구급대 대기 + 0.25 × 주민 불편」이 가장 작은 시점을 찾습니다.</p>
+  <canvas id="leadChart" width="560" height="230"></canvas>
+  <p class="note" id="leadNote"></p>
+ </div>
+ <div>
+  <h2>AI 부품 ② 지금 어디가 열려 있고, 얼마나 걸리나</h2>
+  <p class="lead">시각·요일·운영시간·교량 혼잡을 함께 보고 「지금 갈 수 있는 곳」을 차례로 고릅니다. 맞는 곳이 없으면 119 상담으로 넘깁니다.</p>
+  <table id="pick"><thead><tr><th>순서</th><th>연결 대상</th><th>지금 열림</th><th class="n">예상 소요</th></tr></thead><tbody></tbody></table>
+  <p class="note">예상 소요 = OSRM 자유흐름 시간 × 교량 구간 혼잡(낙동강을 건너는 경로만). 운영 중에는 실제 이동 기록으로 혼잡 배수를 시각별로 학습합니다.</p>
+ </div>
+</section>
+
+<section>
+ <h2>연결한 데이터와 가정 <small>모든 수치의 출처</small></h2>
+ <table id="src"><thead><tr><th>데이터</th><th>제공</th><th>갱신</th><th>이 화면에서 쓴 곳</th></tr></thead><tbody></tbody></table>
+ <table style="margin-top:12px"><thead><tr><th>가정값(조정 가능)</th><th>기본값</th><th>근거·이유</th></tr></thead><tbody>
+  <tr><td>교량 구간 혼잡 배수</td><td>1.3배</td><td>자유흐름 경로시간은 정체를 반영하지 않으므로 조정 항목으로 둠. 운영 시 실제 이동 기록으로 학습</td></tr>
+  <tr><td>지금: 갈 곳 찾기·전화</td><td>10분</td><td>밤에 문 연 곳을 가족이 직접 찾는 시간. 제안에서는 플랫폼 안내 1분</td></tr>
+  <tr><td>출발 준비(아이 옷·주차장)</td><td>5분</td><td>두 흐름에 같게 둠</td></tr>
+  <tr><td>택시 호출 대기(밤) / 수요응답 사전 호출</td><td>10분 / 4분</td><td>제안은 안내와 동시에 호출해 대기가 겹침</td></tr>
+  <tr><td>신고→구급차 단지 도착</td><td>9분</td><td>두 흐름에 같게 둠(제안은 이 구간을 바꾸지 않음)</td></tr>
+  <tr><td>단지 내 이동·승강기</td><td>v1 모형</td><td>신도시 고층 아파트 동승 계측(도착→환자 접촉 중앙값 2.08분)에 맞춰 보정한 몬테카를로 모형</td></tr>
+ </tbody></table>
+</section>
+</main>
+<footer>
+ 이 화면은 공모 제안을 설명하기 위한 시뮬레이터입니다. 실제 의료 안내가 아니며, 응급 상황에서는 119에 신고하십시오. 지도 © OpenStreetMap 기여자. 경로 계산 OSRM.
+</footer>
+
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const fmtM=m=>{m=Math.max(0,m);const h=Math.floor(m/60),mm=Math.round(m%60);return h?`${h}시간 ${mm}분`:`${Math.round(m)}분`;};
+const fmtS=s=>{s=Math.max(0,s);if(s<60)return Math.round(s)+'초';const m=Math.floor(s/60),x=Math.round(s%60);return m+'분 '+(x?x+'초':'');};
+const ORI=Object.keys(DATA.origins);
+const ERS=DATA.routes.filter(r=>/응급의료센터/.test(r.kind));
+const crossesRiver=r=>Math.max(...r.geom.map(c=>c[0]))>129.0;
+const routeOf=(o,d)=>DATA.routes.find(r=>r.origin===o&&r.dest===d);
+const nearestER=(o,cg)=>ERS.filter(r=>r.origin===o).map(r=>({...r,eff:r.min*(crossesRiver(r)?cg:1)})).sort((a,b)=>a.eff-b.eff)[0];
+
+// ── KPI
+(function(){
+ const eco=DATA.complexes.eco, hh=eco.reduce((a,b)=>a+b.hh,0), top=Math.max(...eco.map(c=>c.top));
+ const oM=ORI[1], oE=ORI[0];
+ const gM=routeOf(oM,'갑을녹산병원').min, nM=nearestER(oM,1).min, gE=routeOf(oE,'갑을녹산병원').min, nE=nearestER(oE,1).min;
+ const amb=DATA.stats.gangseoAmbulance.reduce((a,b)=>a+b.n,0);
+ const K=[
+  ['0곳','강서구 안 응급실','2026년 6월부터 · 부산 16개 구·군 중 유일'],
+  [`${gM}→${nM}분`,'명지에서 가장 가까운 응급실','관내(5월까지) → 강 건너 · OSRM'],
+  [`${nE}분`,'에코델타시티에서 가장 가까운 응급실','관내 응급실이 있을 때도 '+gE+'분 · OSRM'],
+  [`${hh.toLocaleString()}세대`,'에코델타 입주 6개 단지',`최고 ${top}층 · 강서구 공동주택현황`],
+  [`${amb}대`,'강서소방서 구급차',`${DATA.stats.gangseoAmbulance.length}개 119안전센터 · 소방청`]];
+ $('kpis').innerHTML=K.map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span><i>${k[2]}</i></div>`).join('');
+})();
+
+// ── 지도
+const map=L.map('map',{scrollWheelZoom:false}).setView([35.14,128.96],11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
+let layer=L.layerGroup().addTo(map);
+function drawMap(o){
+ layer.clearLayers();
+ const [la,lo]=DATA.origins[o];
+ DATA.routes.filter(r=>r.origin===o).forEach(r=>{
+  const er=/응급의료센터/.test(r.kind), old=/중단/.test(r.kind);
+  const col=old?'#777':er?'#b4432f':'#1d6b4f';
+  L.polyline(r.geom.map(c=>[c[1],c[0]]),{color:col,weight:er?2.5:3.5,opacity:old?.5:.75,dashArray:old?'5 6':null}).addTo(layer);
+  L.circleMarker([r.dest_lat,r.dest_lon],{radius:6,color:col,fillColor:col,fillOpacity:.9}).bindTooltip(`${r.dest} · ${r.min}분`).addTo(layer);
+ });
+ L.circleMarker([la,lo],{radius:8,color:'#1f4e8c',fillColor:'#1f4e8c',fillOpacity:1}).bindTooltip(o).addTo(layer);
+}
+function drawTable(o){
+ const rows=DATA.routes.filter(r=>r.origin===o).sort((a,b)=>a.min-b.min);
+ $('rtab').querySelector('tbody').innerHTML=rows.map(r=>`<tr><td>${r.dest}<br><span class="note">${r.area}</span></td><td>${r.kind}</td><td class="n">${r.km}km</td><td class="n"><b>${r.min}분</b></td></tr>`).join('');
+}
+let curOri=ORI[0];
+$('oriSeg').innerHTML=ORI.map((o,i)=>`<button data-o="${o}" class="${i?'':'on'}">${o.split('(')[0]}</button>`).join('');
+$('oriSeg').onclick=e=>{const o=e.target.dataset.o;if(!o)return;curOri=o;[...$('oriSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.o===o));drawMap(o);drawTable(o);};
+drawMap(curOri);drawTable(curOri);
+
+// ── 승강기 모형(v1)
+const TOD={peak:{busy:.6,stopRate:1.2},day:{busy:.25,stopRate:.4},eve:{busy:.45,stopRate:.8},night:{busy:.1,stopRate:.1}};
+const Hh=2.9,DOOR=8,STOP=54,W_RES=0.25,N=2000;
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function normal(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const unif=(r,a,b)=>a+(b-a)*r();
+function poisson(r,l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=r()}while(p>L);return k-1}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const spd=top=>top<=20?1.75:2.5, trav=(a,b,top)=>Math.abs(a-b)*Hh/spd(top);
+function todOf(h,day){if(day==='we')return h>=23||h<7?'night':h>=10&&h<20?'eve':'day';if(h>=7&&h<9.5)return'peak';if(h>=17.5&&h<20)return'eve';if(h>=23||h<6)return'night';return'day';}
+function once(r,p,lead){
+ const top=p.top,F=p.floor,t=TOD[p.tod];
+ const gateNow=unif(r,3,8), gateNew=gateNow; // 차단기 번호판 인식·119패스는 이미 시행 중이므로 두 흐름 같게
+ const walk=unif(r,30,60), door=unif(r,3,8), corr=unif(r,10,20);
+ const robotBusy=r()<p.robot/100;
+ const pos=1+Math.floor(r()*top);
+ let wait=trav(pos,1,top)+DOOR; if(r()<t.busy)wait+=poisson(r,t.stopRate*2)*STOP*.5+unif(r,10,40); if(robotBusy)wait+=unif(r,40,90);
+ const up=trav(1,F,top)+DOOR+poisson(r,t.stopRate*(F/top))*STOP;
+ const pos2=1+Math.floor(r()*top);
+ const wait2=trav(pos2,F,top)+DOOR+(r()<t.busy?unif(r,10,60):0)+(robotBusy?unif(r,20,60):0);
+ const down=trav(F,1,top)+DOOR+poisson(r,t.stopRate*(F/top))*STOP;
+ const eps=normal(r)*p.sigma;
+ const ready=-lead+trav(pos,1,top)+DOOR+(r()<t.busy?unif(r,5,20):0);
+ const newWait=Math.max(0,ready-eps), block=Math.max(0,eps-ready);
+ const upNew=trav(1,F,top)+DOOR, downNew=trav(F,1,top)+DOOR;
+ return {gateNow,gateNew,walk,door,corr,wait,up,wait2,down,newWait,upNew,downNew,recall:block+trav(pos,1,top)};
+}
+const run=(p,lead,seed=7)=>{const r=rng(seed),a=[];for(let i=0;i<N;i++)a.push(once(r,p,lead));return a};
+function bestLead(p){let best=null,curve=[];for(let L=0;L<=180;L+=5){const a=run(p,L,11);const tw=mean(a.map(x=>x.newWait)),rb=mean(a.map(x=>x.recall));const c=tw+W_RES*rb;curve.push({L,tw,rb,c});if(!best||c<best.c)best={L,tw,rb,c};}return{best,curve};}
+
+// ── 열린 진료
+function isOpen(oc,h,day,tele){
+ if(oc.type.startsWith('비대면'))return tele&&(h>=18||h<1); // 야간 연결 가정
+ const w=day==='we'?oc.weekend:oc.weekday;
+ return w.some(([a,b])=>(h>=a&&h<b)||(b>24&&h<b-24));
+}
+// ── 시나리오
+let SC='A';
+$('scSeg').innerHTML=[['A','밤에 아이가 열이 나요(경증)'],['B','어르신이 가슴을 움켜쥐어요(119)']].map(([k,t],i)=>`<button data-s="${k}" class="${i?'':'on'}">${t}</button>`).join('');
+$('scSeg').onclick=e=>{const s=e.target.dataset.s;if(!s)return;SC=s;[...$('scSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+ if(s==='B'){$('hour').value=7.5;$('day').value='wd';}else{$('hour').value=22;}
+ update();};
+ORI.forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;$('ori').appendChild(op)});
+DATA.complexes.eco.forEach((c,i)=>{const op=document.createElement('option');op.value=i;op.textContent=`${c.name} (${c.hh}세대·${c.top}층·${c.dong}개 동)`;$('cx').appendChild(op)});
+const COL={search:'#8c6d3f',prep:'#9aa5b1',taxi:'#a77b2d',move:'#b4432f',moveL:'#1d6b4f',guide:'#3c7d9e',tele:'#2f8f6e',disp:'#7d8794',gate:'#6b5b95',door:'#8e7cc3',wait:'#d35400',up:'#2c3e50',treat:'#95a5a6',down:'#34495e',hand:'#1f4e8c'};
+const NAME={search:'갈 곳 찾기·전화',prep:'출발 준비',taxi:'호출 대기',move:'강 건너 이동',moveL:'관내 이동',guide:'플랫폼 안내',tele:'비대면 진료 연결',disp:'구급차 도착까지',gate:'차단기·현관',door:'하차→현관',wait:'1층 승강기 대기',up:'올라가기·복도',treat:'현장 처치',down:'승강기 다시 부르기·내려오기',hand:'병원까지 이송'};
+function bar(el,parts,maxT){el.innerHTML='';parts.forEach(([k,v])=>{if(v<=0)return;const d=document.createElement('div');d.style.width=(v/maxT*100)+'%';d.style.background=COL[k];d.title=`${NAME[k]} ${fmtM(v)}`;d.textContent=v/maxT>.07?`${NAME[k]} ${v<1?fmtS(v*60):Math.round(v)+'분'}`:'';el.appendChild(d)});}
+const hh2=h=>{const H=Math.floor(h),M=h%1?30:0;return `${String(H).padStart(2,'0')}:${String(M).padStart(2,'0')}`};
+
+let leadCache={};
+function update(){
+ const o=$('ori').value, h=+$('hour').value, day=$('day').value, cg=+$('cong').value, car=$('car').value==='1', tele=$('tele').value==='1';
+ $('hv').textContent=hh2(h); $('cgv').textContent=cg.toFixed(1);
+ document.querySelectorAll('.scA').forEach(e=>e.style.display=SC==='A'?'':'none');
+ document.querySelectorAll('.scB').forEach(e=>e.style.display=SC==='B'?'':'none');
+ const er=nearestER(o,cg);
+ let now=[],nw=[],pipe=[],noteNow='',noteNew='';
+ const pickRows=[];
+ if(SC==='A'){
+  const search=10, prep=5, taxi=car?0:10, dem=car?0:4;
+  now=[['search',search],['prep',prep],['taxi',taxi],['move',er.eff]];
+  noteNow=`${er.dest}(${er.area})까지, 응급실 접수 전까지`;
+  // 제안: 차례로 고르기
+  const dal=DATA.openCare.filter(c=>c.type==='달빛어린이병원').map(c=>({c,r:routeOf(o,c.name)})).sort((a,b)=>a.r.min-b.r.min);
+  const ph=DATA.openCare.find(c=>c.type==='공공심야약국'), phr=routeOf(o,ph.name);
+  const tc=DATA.openCare.find(c=>c.type.startsWith('비대면'));
+  const cand=[
+   ...dal.map(x=>({name:x.c.name,type:x.c.type,open:isOpen(x.c,h,day,tele),min:x.r.min,kind:'go'})),
+   {name:'비대면진료(동일 시·도 의료기관)',type:'비대면진료',open:isOpen(tc,h,day,tele),min:0,kind:'tele'},
+   {name:ph.name+'(약만 필요할 때)',type:'공공심야약국',open:isOpen(ph,h,day,tele),min:phr.min*(crossesRiver(phr)?cg:1),kind:'pharm'},
+   {name:er.dest+' 응급실',type:'119 상담 후 응급실',open:true,min:er.eff,kind:'er'}];
+  cand.forEach((c,i)=>pickRows.push(`<tr><td>${i+1}</td><td>${c.name}<br><span class="note">${c.type}</span></td><td>${c.open?'<b style="color:#1d6b4f">열림</b>':'닫힘'}</td><td class="n">${c.kind==='tele'?'이동 없음':fmtM(c.min)}</td></tr>`));
+  const pick=cand.find(c=>c.open&&c.kind!=='pharm');
+  const t0=0;
+  pipe.push([0,'가족','통합플랫폼(앱·120)에 「아이 열 39도, 지금 어디로」 요청 — 위험 증상이 있으면 바로 119 상담으로 넘김']);
+  pipe.push([1,'AI','지금 시각 '+hh2(h)+(day==='we'?' 휴일':' 평일')+' 기준 열린 곳을 차례로 확인 → '+pick.name]);
+  if(pick.kind==='go'){
+   nw=[['guide',1],['prep',prep],['taxi',dem],['moveL',pick.min]];
+   if(!car)pipe.push([1,'모빌리티','안내와 동시에 수요응답 교통 호출(대기 '+dem+'분)']);
+   pipe.push([1,'병원','도착 예정 시각을 '+pick.name+' 접수에 미리 알림']);
+   pipe.push([1+prep+dem+pick.min,'가족',pick.name+' 도착 — 강을 건너지 않음']);
+   noteNew=pick.name+'(관내)까지';
+  }else if(pick.kind==='tele'){
+   nw=[['guide',1],['tele',10]];
+   pipe.push([1,'의료','비대면진료 연결(대기 포함 가정 10분) — 진료 후 약은 '+(isOpen(ph,h,day,tele)?ph.name+'(밤 1시까지)':'다음 날 동네 약국')]);
+   pipe.push([11,'가족','집에서 진료 마침 — 이동 없음']);
+   noteNew='비대면진료 연결까지(이동 없음)';
+  }else{
+   nw=[['guide',1],['prep',prep],['taxi',dem],['move',er.eff]];
+   pipe.push([1,'119','119 구급상황관리센터 상담으로 연결 — 응급실 방문이 필요하다고 안내']);
+   if(!car)pipe.push([1,'모빌리티','수요응답 교통 사전 호출(대기 '+dem+'분)']);
+   pipe.push([1+prep+dem,'모빌리티','교량 혼잡을 반영해 '+er.dest+' 도착 예정 '+fmtM(er.eff)+' 안내']);
+   noteNew='관내에 열린 곳이 없어 응급실로(찾는 시간만 줄어듦)';
+  }
+  if(!leadCache.def){const p0={top:18,floor:15,tod:'peak',robot:20,sigma:30};leadCache.def=bestLead(p0);const b=leadCache.def;drawLead(b.curve,b.best);$('leadNote').textContent=`예: 에코델타 18층 단지 15층, 출근 시간, 오차 ±30초 → 최적 선점 ${b.best.L}초 전, 구급대 평균 대기 ${fmtS(b.best.tw)}, 주민 불편 ${fmtS(b.best.rb)}. 「어르신」 상황에서 조건을 바꿔 보세요.`;}
+ }else{
+  const cx=DATA.complexes.eco[+$('cx').value];
+  $('floor').max=cx.top; if(+$('floor').value>cx.top)$('floor').value=cx.top;
+  const F=+$('floor').value, robot=+$('robot').value, sigma=+$('sigma').value, disp=+$('disp').value;
+  $('flv').textContent=F+'층'; $('rbv').textContent=robot; $('sgv').textContent=sigma; $('dpv').textContent=disp;
+  const p={top:cx.top,floor:F,tod:todOf(h,day),robot,sigma};
+  const key=JSON.stringify(p);
+  if(!leadCache[key])leadCache[key]=bestLead(p);
+  const {best,curve}=leadCache[key];
+  const a=run(p,best.L,7);
+  const m=k=>mean(a.map(x=>x[k]))/60;
+  const treat=10;
+  const nowB=[['disp',disp],['gate',m('gateNow')],['door',m('walk')+m('door')],['wait',m('wait')],['up',m('up')+m('corr')],['treat',treat],['down',m('wait2')+m('down')],['hand',er.eff]];
+  const newB=[['disp',disp],['gate',m('gateNew')],['door',m('walk')+m('door')],['wait',m('newWait')],['up',m('upNew')+m('corr')],['treat',treat],['down',m('downNew')],['hand',er.eff]];
+  now=nowB; nw=newB;
+  noteNow=`${cx.name} ${F}층 · 병원 이송 포함(${er.dest})`; noteNew=`승강기 선점 ${best.L}초 전 · 주민 불편 약 ${fmtS(best.rb)}`;
+  const contactNow=nowB.slice(1,5).reduce((s,x)=>s+x[1],0)*60, contactNew=newB.slice(1,5).reduce((s,x)=>s+x[1],0)*60;
+  pipe.push([0,'119','출동 지령 주소(동·호)를 단지 통합플랫폼에 전달']);
+  pipe.push([disp-3,'AI','구급차 위치로 「○동 1층 승강기 앞 도착 시각」 예측(오차 ±'+sigma+'초)']);
+  pipe.push([disp,'단지','차단기 번호판 인식·공동현관 119패스는 지금처럼(이미 시행)']);
+  pipe.push([disp-best.L/60,'로봇','같은 동 배송로봇은 다른 승강기를 쓰도록 자동 조정']);
+  pipe.push([disp-best.L/60,'승강기','예측 '+best.L+'초 전 승강기 1대를 1층으로 부르고 문 열어 대기, 안내 화면 표시']);
+  pipe.push([disp+contactNew/60,'구급대','환자 접촉(지금 '+fmtS(contactNow)+' → 제안 '+fmtS(contactNew)+')']);
+  pipe.push([disp+contactNew/60+treat,'승강기','처치 동안 환자 층에 붙잡아 둔 승강기로 1층 직행']);
+  pipe.push([disp+contactNew/60+treat+m('downNew'),'119','이송 병원은 지금처럼 119가 정함 — 출발과 함께 선점 해제·기록 학습']);
+  drawLead(curve,best);
+  $('leadNote').textContent=`현재 조건(${cx.name} ${F}층, ${({peak:'출근',day:'낮',eve:'저녁',night:'밤'})[p.tod]} 시간대, 오차 ±${sigma}초): 최적 선점 ${best.L}초 전, 구급대 평균 대기 ${fmtS(best.tw)}, 주민 불편 ${fmtS(best.rb)}.`;
+  // AI② 표는 응급실 기준
+  ERS.filter(r=>r.origin===o).map(r=>({...r,eff:r.min*(crossesRiver(r)?cg:1)})).sort((a,b)=>a.eff-b.eff).slice(0,4).forEach((r,i)=>pickRows.push(`<tr><td>${i+1}</td><td>${r.dest}<br><span class="note">${r.kind} · ${r.area}</span></td><td><b style="color:#1d6b4f">24시간</b></td><td class="n">${fmtM(r.eff)}</td></tr>`));
+ }
+ $('pick').querySelector('tbody').innerHTML=pickRows.join('');
+ const tN=now.reduce((s,x)=>s+x[1],0), tW=nw.reduce((s,x)=>s+x[1],0), mx=Math.max(tN,tW);
+ bar($('bNow'),now,mx); bar($('bNew'),nw,mx);
+ $('tNow').textContent=fmtM(tN); $('tNew').textContent=fmtM(tW);
+ $('kNow').textContent=fmtM(tN); $('kNew').textContent=fmtM(tW); $('kDiff').textContent=tN-tW>=1?fmtM(tN-tW):fmtS((tN-tW)*60);
+ $('lNow').textContent=SC==='A'?'지금 — 따로따로 (가족이 스스로 찾다 강 건너 응급실로 갈 때)':'지금 — 따로따로'; $('kNowS').textContent=noteNow; $('kNewS').textContent=noteNew; $('kDiffS').textContent=SC==='A'?'같은 밤, 같은 아이':'단지 안에서 줄어든 시간(이송 시간은 그대로)';
+ const used=new Set([...now,...nw].filter(x=>x[1]>0).map(x=>x[0]));
+ $('keys').innerHTML=[...used].map(k=>`<span><i class="dot" style="background:${COL[k]}"></i>${NAME[k]}</span>`).join('');
+ $('pipe').innerHTML=pipe.map(([t,w,s])=>`<li><span class="t">+${fmtM(t)}</span><span class="w">${w}</span><span>${s}</span></li>`).join('');
+ cumulative();
+ drawHours();
+}
+// ── 누적
+function cumulative(){
+ const o=$('ori').value, cg=+$('cong').value, n=+$('nightN').value, sh=+$('share').value/100;
+ $('nv').textContent=n; $('sv').textContent=Math.round(sh*100);
+ const er=nearestER(o,cg), car=$('car').value==='1', tele=$('tele').value==='1';
+ const dal=routeOf(o,'명지아동병원').min;
+ let ok=0,hrs=0; for(let h=18;h<24;h+=.5){hrs++; const wd=DATA.openCare.some(c=>c.type!=='공공심야약국'&&isOpen(c,h,'wd',tele)); if(wd)ok++;}
+ const openShare=ok/hrs;
+ const days=548, cases=n*days, local=cases*openShare*sh;
+ const perCase=(10+er.eff)-(1+dal);
+ $('cum').innerHTML=`<tbody>
+ <tr><td>1년 반 동안 밤 시간 아이 경증 상황</td><td class="n"><b>${Math.round(cases).toLocaleString()}건</b></td></tr>
+ <tr><td>그 시각 관내 진료가 열려 있는 비율(평일 18~24시)</td><td class="n">${Math.round(openShare*100)}%</td></tr>
+ <tr><td>강을 건너지 않고 관내에서 해결</td><td class="n"><b>${Math.round(local).toLocaleString()}건</b></td></tr>
+ <tr><td>한 건당 줄어드는 시간(찾기+이동, 접수 전까지)</td><td class="n">${fmtM(perCase)}</td></tr>
+ <tr><td>줄어드는 가족의 밤 이동 시간 합계</td><td class="n"><b>${Math.round(local*perCase/60).toLocaleString()}시간</b></td></tr>
+ <tr><td>강 건너 응급실이 덜 받는 경증 방문</td><td class="n">${Math.round(local).toLocaleString()}건</td></tr></tbody>`;
+}
+// ── 시각별 차트
+function drawHours(){
+ const c=$('hourChart'),x=c.getContext('2d'),W=c.width,H=c.height,day=$('day').value,tele=$('tele').value==='1';
+ x.clearRect(0,0,W,H); x.font='11px sans-serif';
+ const L=36,B=H-26,T=14, cw=(W-L-10)/48;
+ const types=[['달빛어린이병원','#1d6b4f'],['공공심야약국','#3c7d9e'],['비대면','#2f8f6e']];
+ for(let i=0;i<48;i++){const h=i/2;let y=B;
+  types.forEach(([t,col])=>{const n=DATA.openCare.filter(o=>o.type.startsWith(t)&&isOpen(o,h,day,tele)).length; if(!n)return; const hh=n*((B-T)/4); x.fillStyle=col; x.globalAlpha=t==='비대면'?.35:.9; x.fillRect(L+i*cw,y-hh,cw-1,hh); y-=hh;});
+  x.globalAlpha=1;}
+ x.fillStyle='#5b6878'; for(let h=0;h<=24;h+=3){x.fillText(h+'시',L+h*2*cw-6,H-8);} for(let k=0;k<=4;k++){x.fillText(k,L-14,B-k*(B-T)/4+4); x.strokeStyle='#eee';x.beginPath();x.moveTo(L,B-k*(B-T)/4);x.lineTo(W-10,B-k*(B-T)/4);x.stroke();}
+ const hh=+$('hour').value; x.strokeStyle='#b4432f';x.lineWidth=2;x.beginPath();x.moveTo(L+hh*2*cw,T);x.lineTo(L+hh*2*cw,B);x.stroke();x.lineWidth=1;
+ x.fillStyle='#14202e'; x.fillText(day==='we'?'토·일·공휴일':'평일',W-90,T+4);
+}
+function drawLead(curve,best){
+ const c=$('leadChart'),x=c.getContext('2d'),W=c.width,H=c.height; x.clearRect(0,0,W,H); x.font='11px sans-serif';
+ const L=40,B=H-26,T=12, mY=Math.max(...curve.map(k=>Math.max(k.tw,W_RES*k.rb,k.c)))*1.1;
+ const X=l=>L+l/180*(W-L-12), Y=v=>B-v/mY*(B-T);
+ [['tw','#b4432f','구급대 대기'],['rbw','#1d6b4f','0.25×주민 불편'],['c','#1f4e8c','합계']].forEach(([k,col,lab],i)=>{x.strokeStyle=col;x.lineWidth=k==='c'?3:2;x.beginPath();curve.forEach((p,j)=>{const v=k==='rbw'?W_RES*p.rb:p[k];j?x.lineTo(X(p.L),Y(v)):x.moveTo(X(p.L),Y(v))});x.stroke();x.fillStyle=col;x.fillText(lab,W-120,T+12+i*14);});
+ x.strokeStyle='#999';x.setLineDash([4,4]);x.beginPath();x.moveTo(X(best.L),T);x.lineTo(X(best.L),B);x.stroke();x.setLineDash([]);
+ x.fillStyle='#5b6878';for(let l=0;l<=180;l+=30)x.fillText(l+'초 전',X(l)-12,H-8);x.fillText('초',4,T+8);
+}
+// ── 출처
+const used={0:'단지·세대·층수(KPI, 시뮬레이터 단지)',1:'관내 진료기관 수 확인, 달빛어린이병원 주소',2:'응급의료센터 위치(위경도)',3:'공공심야약국 위치·운영',4:'부산 응급의료기관 수 추이(참고)',5:'강서소방서 구급차 6대(KPI)',6:'부산 심정지 출동 월별(참고)',7:'모든 소요시간·지도 경로',8:'주소→좌표(출발 지점·김해 병원·달빛)'};
+$('src').querySelector('tbody').innerHTML=DATA.sources.map((s,i)=>`<tr><td><a href="${s.url}" target="_blank" rel="noopener">${s.n}</a></td><td>${s.by}</td><td>${s.upd}</td><td>${used[i]||''}</td></tr>`).join('');
+['ori','day','hour','cong','car','tele','cx','floor','robot','sigma','disp','nightN','share'].forEach(id=>$(id).addEventListener('input',update));
+update();
+</script>
+</body>
+</html>
