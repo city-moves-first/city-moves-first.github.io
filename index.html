@@ -356,6 +356,7 @@ function update(){
   const treat=10;
   const nowB=[['disp',disp],['gate',m('gateNow')],['door',m('walk')+m('door')],['wait',m('wait')],['up',m('up')+m('corr')],['treat',treat],['down',m('wait2')+m('down')],['hand',er.eff]];
   const newB=[['disp',disp],['gate',m('gateNew')],['door',m('walk')+m('door')],['wait',m('newWait')],['up',m('upNew')+m('corr')],['treat',treat],['down',m('downNew')],['hand',er.eff]];
+  window._B={nowB,newB};
   now=nowB; nw=newB;
   const occ=m('recall')+m('upNew')+(lines>=2?treat+m('downNew'):0);
   const emptyS=mean(a.map(x=>x.empty));
