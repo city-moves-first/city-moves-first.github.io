@@ -67,7 +67,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
 </head>
 <body>
 <header>
- <div class="ver">시뮬레이터 v3.0 · 2026-12-12<br>데이터: 공공데이터포털 7종 + OSRM 경로</div>
+ <div class="ver">시뮬레이터 v3.1 · 2026-12-12<br>데이터: 공공데이터포털 7종 + OSRM 경로</div>
  <h1>응급실 없는 1년 반, 도시가 먼저 움직입니다</h1>
  <p style="font-size:17px;color:#fff;margin-top:4px">119가 오면 승강기가 먼저 내려옵니다</p>
  <p>119 출동·차단기·로봇·승강기를 차례로 잇는 AI — 부산 에코델타시티(국가시범도시) 시뮬레이터</p>
@@ -77,10 +77,10 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
  <h2>이 제안이 그리는 장면 <small>생성형 AI(Gemini) 개념 이미지·영상 — 실제 장소·인물 아님</small></h2>
  <video src="media/intro.mp4" controls muted playsinline preload="metadata" poster="media/s3.jpg" style="width:100%;border-radius:10px;margin:6px 0 10px;background:#000"></video>
  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
-  <figure style="margin:0"><img src="media/s0.jpg" alt="강을 사이에 둔 신도시와 대도시의 밤" style="width:100%;border-radius:8px"><figcaption class="note"><b>2026년 6월~</b> 가장 가까운 응급실은 강 건너편</figcaption></figure>
-  <figure style="margin:0"><img src="media/s1.jpg" alt="밤에 열 나는 아이를 안은 보호자" style="width:100%;border-radius:8px"><figcaption class="note"><b>밤 10:00</b> 가장 가까운 응급실은 강 건너</figcaption></figure>
-  <figure style="margin:0"><img src="media/s2.jpg" alt="관내 소아 진료기관으로 들어가는 가족" style="width:100%;border-radius:8px"><figcaption class="note"><b>밤 10:10</b> 관내 소아 진료는 밤 11시까지</figcaption></figure>
-  <figure style="margin:0"><img src="media/s3.jpg" alt="1층에서 열려 기다리는 승강기와 비켜 선 단지 로봇" style="width:100%;border-radius:8px"><figcaption class="note"><b>아침 7:30</b> 119가 차단기를 지나면, 승강기가 1층에서 기다린다</figcaption></figure>
+  <figure style="margin:0"><img src="media/s0.jpg" alt="강을 사이에 둔 신도시와 대도시의 밤" style="width:100%;border-radius:8px"><figcaption class="note"><b>2026년 6월~</b> 가장 가까운 응급의료센터는 강 건너 14.6분</figcaption></figure>
+  <figure style="margin:0"><img src="media/s1.jpg" alt="고층 아파트 거실에서 가족이 119에 신고" style="width:100%;border-radius:8px"><figcaption class="note"><b>아침 7:25</b> 15층 어르신이 가슴을 움켜쥐고, 가족이 119에 신고</figcaption></figure>
+  <figure style="margin:0"><img src="media/s2.jpg" alt="차단기를 지나는 구급차와 앞서 가는 순찰로봇" style="width:100%;border-radius:8px"><figcaption class="note"><b>아침 7:30</b> 구급차가 차단기를 지나자 순찰로봇이 동 입구로 안내</figcaption></figure>
+  <figure style="margin:0"><img src="media/s3.jpg" alt="1층에서 열려 기다리는 승강기와 비켜 선 단지 로봇" style="width:100%;border-radius:8px"><figcaption class="note"><b>아침 7:31</b> 승강기가 1층에서 열려 대기 — 로봇은 대기 구역으로 비켜 섬</figcaption></figure>
  </div>
 </section>
 
@@ -139,22 +139,6 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
  <ol class="pipe" id="pipe"></ol>
 </section>
 
-<section class="grid2">
- <div>
-  <h2>시각별로 관내에서 열려 있는 진료 <small>지정 현황 원문의 운영시간</small></h2>
-  <canvas id="hourChart" width="560" height="230"></canvas>
-  <p class="note">달빛어린이병원 2곳(평일 23시까지, 토·일·공휴일 9~18시), 공공심야약국 1곳(밤 10시~새벽 1시). 비대면진료는 2026-12-24 제도 시행 후 연결 가능할 때 점선으로 표시.</p>
- </div>
- <div>
-  <h2>1년 반 동안 쌓이는 효과 <small>규모 가정을 바꿔 보세요</small></h2>
-  <div class="ctrl" style="grid-template-columns:1fr 1fr">
-   <div><label>밤 시간(18~24시) 아이 경증 상황, 하룻밤 건수 <output id="nv"></output> <span class="tag as">가정</span></label><input id="nightN" type="range" min="1" max="30" step="1" value="6"></div>
-   <div><label>응급실로 가던 경증 중 관내 진료로 바뀌는 비율(%) <output id="sv"></output> <span class="tag as">가정</span></label><input id="share" type="range" min="10" max="90" step="5" value="50"></div>
-  </div>
-  <table id="cum"></table>
-  <p class="note">548일(2026년 6월~2027년 말 개원 예정, 약 1년 반) 기준. 시각별 해결 가능 여부는 위 운영시간과 시뮬레이터 조건으로 계산하고, 건수·비율은 가정입니다.</p>
- </div>
-</section>
 
 <section class="grid2">
  <div>
@@ -164,10 +148,10 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
   <p class="note" id="leadNote"></p>
  </div>
  <div>
-  <h2>AI 부품 ② 지금 어디가 열려 있고, 얼마나 걸리나</h2>
-  <p class="lead">시각·요일·운영시간·교량 혼잡을 함께 보고 「지금 갈 수 있는 곳」을 차례로 고릅니다. 맞는 곳이 없으면 119 상담으로 넘깁니다.</p>
-  <table id="pick"><thead><tr><th>순서</th><th>연결 대상</th><th>지금 열림</th><th class="n">예상 소요</th></tr></thead><tbody></tbody></table>
-  <p class="note">예상 소요 = OSRM 자유흐름 시간 × 교량 구간 혼잡(낙동강을 건너는 경로만). 운영 중에는 실제 이동 기록으로 혼잡 배수를 시각별로 학습합니다.</p>
+  <h2>AI 부품 ② 동마다 다른 이동시간 — 호출 시점을 동별로 <small>동별 400회</small></h2>
+  <p class="lead">차단기에서 동 입구까지 걸리는 시간은 동마다 다릅니다(가정 30~120초). 「즉시 호출」은 먼 동에서 승강기를 오래 묶고, 「고정 지연」은 가까운 동에서 구급대를 기다리게 합니다. AI는 그 동의 지난 출동 10건 기록만으로 이동시간을 학습해 둘 다 줄입니다.</p>
+  <table id="pick"><thead><tr><th>동(차단기에서)</th><th class="n">이동(가정)</th><th class="n">구급대 대기<br>고정 / AI</th><th class="n">주민 운행에서 빠진 시간<br>즉시 / 고정 / AI</th></tr></thead><tbody></tbody></table>
+  <p class="note">AI는 참값(이동시간 평균)을 모르고 기록 10건의 평균으로 추정합니다. 운영 중에는 출동마다 기록이 늘어 다시 학습합니다.</p>
  </div>
 </section>
 
@@ -177,14 +161,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
  <table style="margin-top:12px"><thead><tr><th>가정값(조정 가능)</th><th>기본값</th><th>근거·이유</th></tr></thead><tbody>
   <tr><td>교량 구간 혼잡 배수</td><td>1.3배</td><td>자유흐름 경로시간은 정체를 반영하지 않으므로 조정 항목으로 둠. 운영 시 실제 이동 기록으로 학습</td></tr>
   <tr><td>지금: 갈 곳 찾기·전화</td><td>10분</td><td>밤에 문 연 곳을 가족이 직접 찾는 시간. 제안에서는 플랫폼 안내 1분</td></tr>
-  <tr><td>출발 준비(아이 옷·주차장)</td><td>5분</td><td>두 흐름에 같게 둠</td></tr>
-  <tr><td>택시 호출 대기(밤) / 안내와 동시 호출</td><td>10분 / 4분</td><td>야간 수요응답 교통은 운행하지 않아 택시 호출로 둠</td></tr>
   <tr><td>중간 정차 1회</td><td>25초(15~54초)</td><td>층마다 타고 내리는 시간. 실측이 없어 범위로 보여 줌 — 도입 첫 6개월 승강기 운행기록으로 실측</td></tr>
-  <tr><td>AI 호출 시점</td><td>도보 평균 50.5초 − 승강기 도착 시간 − 여유 8초</td><td>차단기 통과 후 동 입구까지 도보시간을 동별로 학습(시제품은 평균값), 승강기 현재 위치로 계산</td></tr>
+  <tr><td>차단기→동 입구 이동(차량·도보)</td><td>동마다 평균 30~120초(±10초)</td><td>단지 배치 실측 전 가정. AI는 참값을 모른 채 그 동의 지난 출동 10건 기록 평균으로 학습하고, 「학습 도보 − 승강기 도착 시간 − 여유 8초」 뒤에 호출</td></tr>
   <tr><td>라인당 승강기</td><td>2대 이상</td><td>1대인 라인은 처치 동안 붙잡지 않음(주민 이용 보장). 단지별 확인 필요</td></tr>
   <tr><td>신고→구급차 단지 도착</td><td>9분</td><td>두 흐름에 같게 둠(제안은 이 구간을 바꾸지 않음)</td></tr>
   <tr><td>단지 내 이동·승강기</td><td>몬테카를로 2,000회</td><td>층고 2.9m, 정격속도(20층 이하 1.75m/s·초과 2.5m/s), 문 개폐 8초, 시간대별 혼잡·정차는 가정값. 모형 코드는 이 페이지 소스로 공개</td></tr>
-  <tr><td>지금: 앱으로 직접 찾기·전화 확인</td><td>10분</td><td>응급똑똑으로 달빛어린이병원을 찾아 진료 가능 여부를 전화로 확인하는 시간(가정)</td></tr>
  </tbody></table>
 </section>
 </main>
@@ -211,9 +192,9 @@ const nearestER=(o,cg)=>ERS.filter(r=>r.origin===o).map(r=>({...r,eff:r.min*(cro
  const amb=DATA.stats.gangseoAmbulance.reduce((a,b)=>a+b.n,0);
  const K=[
   ['0곳','강서구 안 응급실','2026년 6월부터 · 부산 16개 구·군 중 유일'],
-  [`${gM}→${nM}분`,'명지에서 가장 가까운 응급의료센터','관내 응급실(5월까지) → 강 건너 · OSRM'],
   [`${nE}분`,'에코델타시티에서 가장 가까운 응급의료센터','관내 응급실이 있을 때도 '+gE+'분 · OSRM'],
   [`${hh.toLocaleString()}세대`,'에코델타 입주 6개 단지',`최고 ${top}층 · 강서구 공동주택현황`],
+  [`약 ${Math.round(hh*3285957/24118928/10)*10}회`,'6개 단지 연 구급출동(추정)','전국 구급출동 3,285,957건(2025, 소방청 통계연보) ÷ 주민등록 2,411만 세대 × 단지 세대'],
   [`${amb}대`,'강서소방서 구급차',`${DATA.stats.gangseoAmbulance.length}개 119안전센터 · 소방청`]];
  $('kpis').innerHTML=K.map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span><i>${k[2]}</i></div>`).join('');
 })();
@@ -255,7 +236,9 @@ function todOf(h,day){if(day==='we')return h>=23||h<7?'night':h>=10&&h<20?'eve':
 function once(r,p,lead){
  const top=p.top,F=p.floor,t=TOD[p.tod],ST=p.stop;
  const gateNow=unif(r,3,8), gateNew=gateNow; // 차단기 번호판 인식·119패스는 이미 시행 중이므로 두 흐름 같게
- const walk=unif(r,30,60), door=unif(r,3,8), corr=unif(r,10,20);
+ const nd=p.dong||9, d=(p.forceD!=null)?p.forceD:Math.floor(r()*nd);  // 출동한 동(무작위 또는 지정)
+ const wMean=30+90*(nd>1?d/(nd-1):.5);                  // 차단기→동 입구 평균 도보(동마다 30~120초, 가정)
+ const walk=wMean+unif(r,-10,10), door=unif(r,3,8), corr=unif(r,10,20);
  const robotBusy=r()<p.robot/100;
  const pos=1+Math.floor(r()*top);
  let wait=trav(pos,1,top)+DOOR; if(r()<t.busy)wait+=poisson(r,t.stopRate*2)*ST*.5+unif(r,10,40); if(robotBusy)wait+=unif(r,40,90);
@@ -266,10 +249,15 @@ function once(r,p,lead){
  const busyEnd=r()<t.busy?unif(r,5,20):0;          // 지금 운행을 마무리하는 시간
  const tCar=trav(pos,1,top)+DOOR+busyEnd;          // 부른 뒤 1층에 문 열고 서기까지
  const crew=walk+door;                              // 차단기 통과 → 1층 승강기 앞
+ const carEst=trav(pos,1,top)+DOOR;                 // 승강기 관제가 아는 현재 위치 기준 도착 시간
  // ① 규칙: 차단기 통과 순간 호출
  const ruleWait=Math.max(0,tCar-crew), ruleEmpty=Math.max(0,crew-tCar);
- // ② 제안: 차단기 신호 + 이 동의 학습된 도보시간(평균 50초)·승강기 현재 위치로 호출 시점 지연(여유 8초)
- const c=Math.max(0,50.5-(trav(pos,1,top)+DOOR)-8);
+ // ② 고정 지연: 단지 평균 도보시간(동 구분 없음)으로 호출 시점을 늦춤
+ const cf=Math.max(0,(30+45)+5.5-carEst-8);
+ const fixWait=Math.max(0,cf+tCar-crew), fixEmpty=Math.max(0,crew-cf-tCar);
+ // ③ 제안(AI): 그 동의 지난 출동 10건 기록(차단기→승강기 앞 시각)의 평균으로 학습한 도보시간 — 참값을 모르고 표본에서 추정
+ let lw=0; for(let k=0;k<10;k++) lw+=wMean+unif(r,-10,10)+unif(r,3,8); lw/=10;
+ const c=Math.max(0,lw-carEst-8);
  const aiWait=Math.max(0,c+tCar-crew), aiEmpty=Math.max(0,crew-c-tCar);
  // ③ 차단기 신호가 없을 때(도보·다른 출입구): 도착 예측(오차 σ)으로 lead초 전 호출
  const eps=normal(r)*p.sigma, ready=-lead+tCar;
@@ -279,7 +267,7 @@ function once(r,p,lead){
  const hold=p.lines>=2;                             // 라인에 승강기 2대 이상일 때만 붙잡아 둠
  const downNew=hold?trav(F,1,top)+DOOR:trav(pos2,F,top)+DOOR+(r()<t.busy?unif(r,10,60):0)+down-trav(F,1,top)-DOOR+trav(F,1,top)+DOOR;
  return {gateNow,gateNew,walk,door,corr,wait,up,wait2,down,newWait,upNew,downNew,recall:empty+trav(pos,1,top),
-   ruleWait,ruleRecall:ruleEmpty+trav(pos,1,top),aiWait,aiRecall:aiEmpty+trav(pos,1,top),empty,hold};
+   ruleWait,ruleRecall:ruleEmpty+trav(pos,1,top),fixWait,fixRecall:fixEmpty+trav(pos,1,top),aiWait,aiRecall:aiEmpty+trav(pos,1,top),empty,hold};
 }
 const run=(p,lead,seed=7)=>{const r=rng(seed),a=[];for(let i=0;i<N;i++)a.push(once(r,p,lead));return a};
 function bestLead(p0){const p={...p0,gate:false};let best=null,curve=[];for(let L=0;L<=180;L+=5){const a=run(p,L,11);const tw=mean(a.map(x=>x.newWait)),rb=mean(a.map(x=>x.recall));const c=tw+W_RES*rb;curve.push({L,tw,rb,c});if(!best||c<best.c)best={L,tw,rb,c};}return{best,curve};}
@@ -292,7 +280,7 @@ function isOpen(oc,h,day,tele){
 }
 // ── 시나리오
 let SC='B';
-$('scSeg').innerHTML=[['B','① 119 출동 — 어르신이 가슴을 움켜쥐어요'],['A','② 참고 — 밤에 관내에서 열린 진료']].map(([k,t],i)=>`<button data-s="${k}" class="${i?'':'on'}">${t}</button>`).join('');
+$('scSeg').innerHTML=[['B','119 출동 — 15층 어르신이 가슴을 움켜쥐어요']].map(([k,t],i)=>`<button data-s="${k}" class="${i?'':'on'}">${t}</button>`).join('');
 $('scSeg').onclick=e=>{const s=e.target.dataset.s;if(!s)return;SC=s;[...$('scSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  if(s==='B'){$('hour').value=7.5;$('day').value='wd';}else{$('hour').value=22;}
  update();};
@@ -358,7 +346,7 @@ function update(){
   const F=+$('floor').value, robot=+$('robot').value, sigma=+$('sigma').value, disp=+$('disp').value, stop=+$('stop').value, gate=$('gate').value==='1', lines=+$('lines').value;
   $('stv').textContent=stop;
   $('flv').textContent=F+'층'; $('rbv').textContent=robot; $('sgv').textContent=sigma; $('dpv').textContent=disp;
-  const p={top:cx.top,floor:F,tod:todOf(h,day),robot,sigma,stop,gate,lines};
+  const p={top:cx.top,floor:F,tod:todOf(h,day),robot,sigma,stop,gate,lines,dong:cx.dong};
   const key=JSON.stringify({...p,gate:0,lines:0});
   if(!leadCache[key])leadCache[key]=bestLead(p);
   const {best,curve}=leadCache[key];
@@ -371,13 +359,14 @@ function update(){
   const occ=m('recall')+m('upNew')+(lines>=2?treat+m('downNew'):0);
   const emptyS=mean(a.map(x=>x.empty));
   noteNow=`${cx.name} ${F}층 · 병원 이송 포함(${er.dest})`;
-  noteNew=(gate?'차단기 통과 신호로 호출(AI가 시점 조정)':`도착 예측으로 ${best.L}초 전 호출`)+` · 승강기가 1층에서 비어 기다린 시간 약 ${fmtS(emptyS)} · 들것용 승강기 1대 약 ${Math.round(occ)}분 전용`+(lines>=2?'':' (라인 1대: 붙잡지 않음)');
-  const rw=mean(a.map(x=>x.ruleWait)),rr=mean(a.map(x=>x.ruleRecall)),aw=mean(a.map(x=>x.aiWait)),ar=mean(a.map(x=>x.aiRecall));
+  noteNew=(gate?'차단기 통과 신호로 호출(AI가 시점 조정)':`도착 예측으로 ${best.L}초 전 호출`)+` · 승강기가 1층에서 빈 채 기다린 시간 약 ${fmtS(emptyS)}(구급대 대기와 별개) · 들것이 들어가는 승강기 1대 약 ${Math.round(occ)}분 전용`+(lines>=2?'':' (라인 1대: 붙잡지 않음)');
+  const fw=mean(a.map(x=>x.fixWait)),fr=mean(a.map(x=>x.fixRecall)),rw=mean(a.map(x=>x.ruleWait)),rr=mean(a.map(x=>x.ruleRecall)),aw=mean(a.map(x=>x.aiWait)),ar=mean(a.map(x=>x.aiRecall));
   const pr=run({...p,gate:false},best.L,7), pw=mean(pr.map(x=>x.newWait)), pe=mean(pr.map(x=>x.recall));
   $('cmp').innerHTML=`<thead><tr><th>호출 방식</th><th class="n">구급대가 1층에서 기다린 시간</th><th class="n">승강기가 주민 운행에서 빠진 시간</th></tr></thead><tbody>
    <tr><td>지금: 구급대가 1층에서 버튼</td><td class="n">${fmtS(mean(a.map(x=>x.wait)))}</td><td class="n">0초</td></tr>
    <tr><td>규칙: 차단기 통과 순간 바로 호출</td><td class="n">${fmtS(rw)}</td><td class="n">${fmtS(rr)}</td></tr>
-   <tr><td><b>제안: 차단기 신호 + AI 호출 시점(이 동 도보시간 학습·승강기 위치)</b></td><td class="n"><b>${fmtS(aw)}</b></td><td class="n"><b>${fmtS(ar)}</b></td></tr>
+   <tr><td>고정 지연: 단지 평균 도보시간으로 늦춰 호출(동 구분 없음)</td><td class="n">${fmtS(fw)}</td><td class="n">${fmtS(fr)}</td></tr>
+   <tr><td><b>제안: 차단기 신호 + AI 호출 시점(그 동 지난 출동 10건으로 학습한 도보시간·승강기 위치)</b></td><td class="n"><b>${fmtS(aw)}</b></td><td class="n"><b>${fmtS(ar)}</b></td></tr>
    <tr><td>차단기 신호가 없을 때: 도착 예측 ${best.L}초 전 호출(오차 ±${sigma}초)</td><td class="n">${fmtS(pw)}</td><td class="n">${fmtS(pe)}</td></tr></tbody>`;
   const contactNow=nowB.slice(1,5).reduce((s,x)=>s+x[1],0)*60, contactNew=newB.slice(1,5).reduce((s,x)=>s+x[1],0)*60; window._cdiff=contactNow-contactNew;
   pipe.push([0,'119','출동 지령의 단지·동만 통합플랫폼에 전달(신규 연계 항목, 층·호수·이름·증상 제외, 출발 후 삭제)']);
@@ -385,46 +374,27 @@ function update(){
   pipe.push([disp-1,'로봇','순찰로봇·1층 안내 화면이 차단기에서 해당 동 출입구까지 길 표시']);
   if(!gate)pipe.push([disp-3,'AI','차단기 신호가 없는 출입이면 구급차 위치로 「1층 승강기 앞 도착 시각」 예측(오차 ±'+sigma+'초)']);
   pipe.push([disp,'단지','차단기 번호판 인식·공동현관 119패스는 지금처럼(이미 시행)']);
-  pipe.push([gate?disp:disp-best.L/60,'승강기',(gate?'차단기 통과 신호를 받아, 구급대가 동 입구에 닿을 때에 맞춰':'예측 '+best.L+'초 전')+' 들것용 승강기 1대를 1층으로 부르고 문 열어 대기']);
+  pipe.push([gate?disp:disp-best.L/60,'승강기',(gate?'차단기 통과 신호를 받아, 구급대가 동 입구에 닿을 때에 맞춰':'예측 '+best.L+'초 전')+' 들것이 들어가는 승강기 1대를 1층으로 부르고 문 열어 대기']);
   pipe.push([disp+contactNew/60,'구급대','환자 접촉(지금 '+fmtS(contactNow)+' → 제안 '+fmtS(contactNew)+')']);
   pipe.push([disp+contactNew/60+treat,'승강기',lines>=2?'처치 동안 환자 층에 붙잡아 둔 승강기로 1층 직행':'라인 승강기가 1대뿐이라 붙잡지 않고, 대원 요청 시 다시 호출']);
   pipe.push([disp+contactNew/60+treat+m('downNew'),'119','이송 병원은 지금처럼 119가 정함 — 출발과 함께 선점 해제·기록 학습']);
   drawLead(curve,best);
   $('leadNote').textContent=`현재 조건(${cx.name} ${F}층, ${({peak:'출근',day:'낮',eve:'저녁',night:'밤'})[p.tod]} 시간대, 오차 ±${sigma}초): 최적 선점 ${best.L}초 전, 구급대 평균 대기 ${fmtS(best.tw)}, 승강기가 운행에서 빠진 시간 ${fmtS(best.rb)}.`;
-  // AI② 표는 응급실 기준
-  ERS.filter(r=>r.origin===o).map(r=>({...r,eff:r.min*(crossesRiver(r)?cg:1)})).sort((a,b)=>a.eff-b.eff).slice(0,4).forEach((r,i)=>pickRows.push(`<tr><td>${i+1}</td><td>${r.dest}<br><span class="note">${r.kind} · ${r.area}</span></td><td><b style="color:#1d6b4f">24시간</b></td><td class="n">${fmtM(r.eff)}</td></tr>`));
+  // AI② 동별 비교
+  { const nd=cx.dong||9; for(let d=0;d<nd;d++){ const pr={...p,gate:true,forceD:d}; const r=rng(100+d),a=[]; for(let k=0;k<400;k++)a.push(once(r,pr,0));
+     const wm=30+90*(nd>1?d/(nd-1):.5); pickRows.push(`<tr><td>${d+1}번째 동</td><td class="n">${Math.round(wm)}초</td><td class="n">${fmtS(mean(a.map(x=>x.fixWait)))} / <b>${fmtS(mean(a.map(x=>x.aiWait)))}</b></td><td class="n">${fmtS(mean(a.map(x=>x.ruleRecall)))} / ${fmtS(mean(a.map(x=>x.fixRecall)))} / <b>${fmtS(mean(a.map(x=>x.aiRecall)))}</b></td></tr>`);} }
  }
  $('pick').querySelector('tbody').innerHTML=pickRows.join('');
  const n2=SC==='A'?window._now2:null; $('band2').style.display=n2?'':'none';
  const tN=now.reduce((s,x)=>s+x[1],0), tW=nw.reduce((s,x)=>s+x[1],0), t2=n2?n2.reduce((s,x)=>s+x[1],0):0, mx=Math.max(tN,tW,t2);
  bar($('bNow'),now,mx); bar($('bNew'),nw,mx); if(n2){bar($('bNow2'),n2,mx);$('tNow2').textContent=fmtM(t2);}
  $('tNow').textContent=fmtM(tN); $('tNew').textContent=fmtM(tW);
- $('kNow').textContent=fmtM(tN); $('kNew').textContent=fmtM(tW); $('kDiff').textContent=tN-tW>=1?fmtM(tN-tW):fmtS((tN-tW)*60);
- $('lNow').textContent=SC==='A'?'지금 — 따로따로 (가족이 스스로 찾다 강 건너 응급실로 갈 때)':'지금 — 따로따로'; $('kNowS').textContent=noteNow; $('kNewS').textContent=noteNew; $('kDiffS').textContent=SC==='B'?`환자 접촉까지 ${fmtS(window._cdiff||0)} 단축 · 이송 시간은 그대로`:SC==='A'?(n2?`응급실로 가던 경우 기준 · 앱으로 직접 찾던 경우와 비교하면 ${fmtM(t2-tW)}`:'같은 밤, 같은 아이'):'단지 안에서 줄어든 시간(이송 시간은 그대로)';
+ $('kNow').textContent=fmtM(tN); $('kNew').textContent=fmtM(tW); $('kDiff').textContent=fmtS(window._cdiff||(tN-tW)*60);
+ $('lNow').textContent=SC==='A'?'지금 — 따로따로 (가족이 스스로 찾다 강 건너 응급실로 갈 때)':'지금 — 따로따로'; $('kNowS').textContent=noteNow; $('kNewS').textContent=noteNew; $('kDiffS').textContent=SC==='B'?`환자 접촉까지 빨라진 시간 · 이송 시간은 그대로(전체 ${fmtM(tN)}→${fmtM(tW)})`:SC==='A'?(n2?`응급실로 가던 경우 기준 · 앱으로 직접 찾던 경우와 비교하면 ${fmtM(t2-tW)}`:'같은 밤, 같은 아이'):'단지 안에서 줄어든 시간(이송 시간은 그대로)';
  const used=new Set([...now,...nw,...(n2||[])].filter(x=>x[1]>0).map(x=>x[0]));
  $('keys').innerHTML=[...used].map(k=>`<span><i class="dot" style="background:${COL[k]}"></i>${NAME[k]}</span>`).join('');
  pipe=pipe.map((x,i)=>[...x,i]).sort((a,b)=>a[0]-b[0]||a[3]-b[3]);
  $('pipe').innerHTML=pipe.map(([t,w,s])=>`<li><span class="t">+${fmtM(t)}</span><span class="w">${w}</span><span>${s}</span></li>`).join('');
- cumulative();
- drawHours();
-}
-// ── 누적
-function cumulative(){
- const o=$('ori').value, cg=+$('cong').value, n=+$('nightN').value, sh=+$('share').value/100;
- $('nv').textContent=n; $('sv').textContent=Math.round(sh*100);
- const er=nearestER(o,cg), car=$('car').value==='1', tele=$('tele').value==='1';
- const dal=routeOf(o,'명지아동병원').min;
- let ok=0,hrs=0; for(let h=18;h<24;h+=.5){hrs++; const wd=DATA.openCare.some(c=>c.type!=='공공심야약국'&&isOpen(c,h,'wd',tele)); if(wd)ok++;}
- const openShare=ok/hrs;
- const days=548, cases=n*days, local=cases*openShare*sh;
- const perCase=(10+er.eff)-(1+dal);
- $('cum').innerHTML=`<tbody>
- <tr><td>1년 반 동안 밤 시간 아이 경증 상황</td><td class="n"><b>${Math.round(cases).toLocaleString()}건</b></td></tr>
- <tr><td>그 시각 관내 진료가 열려 있는 비율(평일 18~24시)</td><td class="n">${Math.round(openShare*100)}%</td></tr>
- <tr><td>강을 건너지 않고 관내에서 해결</td><td class="n"><b>${Math.round(local).toLocaleString()}건</b></td></tr>
- <tr><td>한 건당 줄어드는 시간(찾기+이동, 접수 전까지)</td><td class="n">${fmtM(perCase)}</td></tr>
- <tr><td>줄어드는 가족의 밤 이동 시간 합계</td><td class="n"><b>${Math.round(local*perCase/60).toLocaleString()}시간</b></td></tr>
- <tr><td>강 건너 응급실이 덜 받는 경증 방문</td><td class="n">${Math.round(local).toLocaleString()}건</td></tr></tbody>`;
 }
 // ── 시각별 차트
 function drawHours(){
@@ -440,17 +410,20 @@ function drawHours(){
  x.fillStyle='#14202e'; x.fillText(day==='we'?'토·일·공휴일':'평일',W-90,T+4);
 }
 function drawLead(curve,best){
- const c=$('leadChart'),x=c.getContext('2d'),W=c.width,H=c.height; x.clearRect(0,0,W,H); x.font='11px sans-serif';
- const L=40,B=H-26,T=12, mY=Math.max(...curve.map(k=>Math.max(k.tw,W_RES*k.rb,k.c)))*1.1;
- const X=l=>L+l/180*(W-L-12), Y=v=>B-v/mY*(B-T);
- [['tw','#b4432f','구급대 대기'],['rbw','#1d6b4f','0.25×운행에서 빠진 시간'],['c','#1f4e8c','합계']].forEach(([k,col,lab],i)=>{x.strokeStyle=col;x.lineWidth=k==='c'?3:2;x.beginPath();curve.forEach((p,j)=>{const v=k==='rbw'?W_RES*p.rb:p[k];j?x.lineTo(X(p.L),Y(v)):x.moveTo(X(p.L),Y(v))});x.stroke();x.fillStyle=col;x.fillText(lab,W-120,T+12+i*14);});
+ const c=$('leadChart'),dpr=Math.max(2,window.devicePixelRatio||1),W=560,H=230;
+ if(c.width!==W*dpr){c.width=W*dpr;c.height=H*dpr;c.style.width='100%';c.style.maxWidth=W+'px';}
+ const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H); x.font='12px sans-serif';
+ const L=40,R=150,B=H-26,T=12, mY=Math.max(...curve.map(k=>Math.max(k.tw,W_RES*k.rb,k.c)))*1.1;
+ const X=l=>L+l/180*(W-L-R), Y=v=>B-v/mY*(B-T);
+ [['tw','#b4432f','구급대 대기'],['rbw','#1d6b4f','0.25×주민 운행 손실'],['c','#1f4e8c','합계(최소 지점 = 호출 시점)']].forEach(([k,col,lab],i)=>{x.strokeStyle=col;x.lineWidth=k==='c'?3:2;x.beginPath();curve.forEach((p,j)=>{const v=k==='rbw'?W_RES*p.rb:p[k];j?x.lineTo(X(p.L),Y(v)):x.moveTo(X(p.L),Y(v))});x.stroke();x.fillStyle=col;x.fillText(lab.split('(')[0],W-R+10,T+14+i*18);});
+ x.fillStyle='#5b6878'; x.fillText('(최소 지점 = 호출 시점)',W-R+10,T+14+3*18);
  x.strokeStyle='#999';x.setLineDash([4,4]);x.beginPath();x.moveTo(X(best.L),T);x.lineTo(X(best.L),B);x.stroke();x.setLineDash([]);
- x.fillStyle='#5b6878';for(let l=0;l<=180;l+=30)x.fillText(l+'초 전',X(l)-12,H-8);x.fillText('초',4,T+8);
+ x.fillStyle='#5b6878';for(let l=0;l<=180;l+=30)x.fillText(l+'초 전',X(l)-14,H-8);x.fillText('초',4,T+8);
 }
 // ── 출처
-const used={0:'단지·세대·층수(KPI, 시뮬레이터 단지)',1:'관내 진료기관 수 확인, 달빛어린이병원 주소',2:'응급의료센터 위치(위경도)',3:'공공심야약국 위치·운영',4:'부산 응급의료기관 수 추이(참고)',5:'강서소방서 구급차 6대(KPI)',6:'부산 심정지 출동 월별(참고)',7:'모든 소요시간·지도 경로',8:'주소→좌표(출발 지점·김해 병원·달빛)'};
+const used={0:'단지·세대·층수(KPI, 시뮬레이터 단지)',1:'관내 진료기관 지도 표시',2:'응급의료센터 위치(위경도)',3:'공공심야약국 지도 표시',4:'부산 응급의료기관 수 추이(참고)',5:'강서소방서 구급차 6대(KPI)',6:'부산 심정지 출동 월별(참고)',7:'모든 소요시간·지도 경로',8:'주소→좌표(출발 지점·김해 병원)'};
 $('src').querySelector('tbody').innerHTML=DATA.sources.map((s,i)=>`<tr><td><a href="${s.url}" target="_blank" rel="noopener">${s.n}</a></td><td>${s.by}</td><td>${s.upd}</td><td>${used[i]||''}</td></tr>`).join('');
-['ori','day','hour','cong','car','tele','cx','floor','robot','sigma','disp','nightN','share','stop','gate','lines'].forEach(id=>$(id).addEventListener('input',update));
+['ori','day','hour','cong','car','tele','cx','floor','robot','sigma','disp','stop','gate','lines'].forEach(id=>$(id).addEventListener('input',update));
 update();
 </script>
 </body>
