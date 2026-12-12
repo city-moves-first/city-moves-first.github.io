@@ -67,18 +67,18 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
 </head>
 <body>
 <header>
- <div class="ver">시뮬레이터 v3.1 · 2026-12-12<br>데이터: 공공데이터포털 7종 + OSRM 경로</div>
+ <div class="ver">시뮬레이터 v3.2 · 2026-12-12<br>데이터: 공공데이터포털 7종 + OSRM 경로</div>
  <h1>응급실 없는 1년 반, 도시가 먼저 움직입니다</h1>
  <p style="font-size:17px;color:#fff;margin-top:4px">119가 오면 승강기가 먼저 내려옵니다</p>
- <p>119 출동·차단기·로봇·승강기를 차례로 잇는 AI — 부산 에코델타시티(국가시범도시) 시뮬레이터</p>
+ <p>강 건너 응급의료센터까지 14.6분(응급실이 있을 때도 14.1분)은 도시가 못 줄입니다. 줄일 수 있는 것은 구급차가 단지에 닿은 뒤 — 119 출동·차단기·로봇·승강기를 차례로 잇는 AI, 부산 에코델타시티(국가시범도시) 시뮬레이터</p>
 </header>
 <main>
 <section id="scenes">
  <h2>이 제안이 그리는 장면 <small>생성형 AI(Gemini) 개념 이미지·영상 — 실제 장소·인물 아님</small></h2>
  <video src="media/intro.mp4" controls muted playsinline preload="metadata" poster="media/s3.jpg" style="width:100%;border-radius:10px;margin:6px 0 10px;background:#000"></video>
  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
-  <figure style="margin:0"><img src="media/s0.jpg" alt="강을 사이에 둔 신도시와 대도시의 밤" style="width:100%;border-radius:8px"><figcaption class="note"><b>2026년 6월~</b> 가장 가까운 응급의료센터는 강 건너 14.6분</figcaption></figure>
-  <figure style="margin:0"><img src="media/s1.jpg" alt="고층 아파트 거실에서 가족이 119에 신고" style="width:100%;border-radius:8px"><figcaption class="note"><b>아침 7:25</b> 15층 어르신이 가슴을 움켜쥐고, 가족이 119에 신고</figcaption></figure>
+  <figure style="margin:0"><img src="media/s0.jpg" alt="강을 사이에 둔 신도시와 대도시의 밤" style="width:100%;border-radius:8px"><figcaption class="note"><b>강 건너 14.6분</b> 가장 가까운 응급의료센터 — 이송 시간은 못 줄입니다</figcaption></figure>
+  <figure style="margin:0"><img src="media/s1.jpg" alt="고층 아파트 거실에서 가족이 119에 신고" style="width:100%;border-radius:8px"><figcaption class="note"><b>아침 7:21</b> 15층 어르신이 가슴을 움켜쥐고, 가족이 119에 신고</figcaption></figure>
   <figure style="margin:0"><img src="media/s2.jpg" alt="차단기를 지나는 구급차와 앞서 가는 순찰로봇" style="width:100%;border-radius:8px"><figcaption class="note"><b>아침 7:30</b> 구급차가 차단기를 지나자 순찰로봇이 동 입구로 안내</figcaption></figure>
   <figure style="margin:0"><img src="media/s3.jpg" alt="1층에서 열려 기다리는 승강기와 비켜 선 단지 로봇" style="width:100%;border-radius:8px"><figcaption class="note"><b>아침 7:31</b> 승강기가 1층에서 열려 대기 — 로봇은 대기 구역으로 비켜 섬</figcaption></figure>
  </div>
@@ -149,9 +149,9 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
  </div>
  <div>
   <h2>AI 부품 ② 동마다 다른 이동시간 — 호출 시점을 동별로 <small>동별 400회</small></h2>
-  <p class="lead">차단기에서 동 입구까지 걸리는 시간은 동마다 다릅니다(가정 30~120초). 「즉시 호출」은 먼 동에서 승강기를 오래 묶고, 「고정 지연」은 가까운 동에서 구급대를 기다리게 합니다. AI는 그 동의 지난 출동 10건 기록만으로 이동시간을 학습해 둘 다 줄입니다.</p>
+  <p class="lead">차단기에서 동 입구까지 걸리는 시간은 동마다 다릅니다(가정 30~120초). 「즉시 호출」은 먼 동에서 승강기를 오래 묶고, 「고정 지연」은 가까운 동에서 구급대를 기다리게 합니다. AI는 동별 이동시간을 단지 공간정보 경로와 매일 다니는 순찰·짐캐리 로봇의 운행기록으로 미리 학습해 둘 다 줄입니다. 출동은 동마다 연 10건 안팎이라, 출동 기록은 보정에만 씁니다.</p>
   <table id="pick"><thead><tr><th>동(차단기에서)</th><th class="n">이동(가정)</th><th class="n">구급대 대기<br>고정 / AI</th><th class="n">주민 운행에서 빠진 시간<br>즉시 / 고정 / AI</th></tr></thead><tbody></tbody></table>
-  <p class="note">AI는 참값(이동시간 평균)을 모르고 기록 10건의 평균으로 추정합니다. 운영 중에는 출동마다 기록이 늘어 다시 학습합니다.</p>
+  <p class="note">AI는 참값(이동시간 평균)을 모르고, 공간정보 경로거리와 로봇 운행기록 30건(사람 걸음으로 환산, 가정)으로 추정합니다. 출동 기록이 쌓이면 보정합니다.</p>
  </div>
 </section>
 
@@ -160,9 +160,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
  <table id="src"><thead><tr><th>데이터</th><th>제공</th><th>갱신</th><th>이 화면에서 쓴 곳</th></tr></thead><tbody></tbody></table>
  <table style="margin-top:12px"><thead><tr><th>가정값(조정 가능)</th><th>기본값</th><th>근거·이유</th></tr></thead><tbody>
   <tr><td>교량 구간 혼잡 배수</td><td>1.3배</td><td>자유흐름 경로시간은 정체를 반영하지 않으므로 조정 항목으로 둠. 운영 시 실제 이동 기록으로 학습</td></tr>
-  <tr><td>지금: 갈 곳 찾기·전화</td><td>10분</td><td>밤에 문 연 곳을 가족이 직접 찾는 시간. 제안에서는 플랫폼 안내 1분</td></tr>
-  <tr><td>중간 정차 1회</td><td>25초(15~54초)</td><td>층마다 타고 내리는 시간. 실측이 없어 범위로 보여 줌 — 도입 첫 6개월 승강기 운행기록으로 실측</td></tr>
-  <tr><td>차단기→동 입구 이동(차량·도보)</td><td>동마다 평균 30~120초(±10초)</td><td>단지 배치 실측 전 가정. AI는 참값을 모른 채 그 동의 지난 출동 10건 기록 평균으로 학습하고, 「학습 도보 − 승강기 도착 시간 − 여유 8초」 뒤에 호출</td></tr>
+  <tr><td>중간 정차 1회</td><td>25초(15~54초)</td><td>층마다 타고 내리는 시간. 출근 시간에는 하행이 몰려 올라가는 승강기의 정차를 다른 시간대의 0.2배로 둠(가정). 실측이 없어 범위로 보여 줌 — 도입 첫 6개월 승강기 운행기록으로 실측</td></tr>
+  <tr><td>차단기→동 입구 이동</td><td>동마다 평균 30~120초(±10초)</td><td>지상에 차가 없는 단지는 들것·장비를 끌고 이동. 단지 배치 실측 전 가정. AI는 참값을 모른 채 공간정보 경로거리와 로봇 운행기록 30건(±15초)으로 학습하고, 「학습 이동시간 − 승강기 도착 시간 − 여유 8초」 뒤에 호출</td></tr>
   <tr><td>라인당 승강기</td><td>2대 이상</td><td>1대인 라인은 처치 동안 붙잡지 않음(주민 이용 보장). 단지별 확인 필요</td></tr>
   <tr><td>신고→구급차 단지 도착</td><td>9분</td><td>두 흐름에 같게 둠(제안은 이 구간을 바꾸지 않음)</td></tr>
   <tr><td>단지 내 이동·승강기</td><td>몬테카를로 2,000회</td><td>층고 2.9m, 정격속도(20층 이하 1.75m/s·초과 2.5m/s), 문 개폐 8초, 시간대별 혼잡·정차는 가정값. 모형 코드는 이 페이지 소스로 공개</td></tr>
@@ -177,7 +176,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
 <script>
 const $=id=>document.getElementById(id);
 const fmtM=m=>{m=Math.max(0,m);const h=Math.floor(m/60),mm=Math.round(m%60);return h?`${h}시간 ${mm}분`:`${Math.round(m)}분`;};
-const fmtS=s=>{s=Math.max(0,s);if(s<60)return Math.round(s)+'초';const m=Math.floor(s/60),x=Math.round(s%60);return m+'분 '+(x?x+'초':'');};
+const fmtS=s=>{s=Math.round(Math.max(0,s));if(s<60)return s+'초';const m=Math.floor(s/60),x=s%60;return m+'분'+(x?' '+x+'초':'');};
 const ORI=Object.keys(DATA.origins);
 const ERS=DATA.routes.filter(r=>/응급의료센터/.test(r.kind));
 const crossesRiver=r=>Math.max(...r.geom.map(c=>c[0]))>129.0;
@@ -224,7 +223,7 @@ $('oriSeg').onclick=e=>{const o=e.target.dataset.o;if(!o)return;curOri=o;[...$('
 drawMap(curOri);drawTable(curOri);
 
 // ── 승강기 모형(v1)
-const STOPDEF=25;const TOD={peak:{busy:.6,stopRate:1.2},day:{busy:.25,stopRate:.4},eve:{busy:.45,stopRate:.8},night:{busy:.1,stopRate:.1}};
+const STOPDEF=25;const TOD={peak:{busy:.6,stopRate:1.2,upF:.2},day:{busy:.25,stopRate:.4,upF:1},eve:{busy:.45,stopRate:.8,upF:1},night:{busy:.1,stopRate:.1,upF:1}}; // upF: 올라가는 승강기의 중간 정차 비율(출근은 하행이 몰려 상행 정차가 드묾, 가정)
 const Hh=2.9,DOOR=8,STOP=54,W_RES=0.25,N=2000;
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function normal(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
@@ -242,7 +241,7 @@ function once(r,p,lead){
  const robotBusy=r()<p.robot/100;
  const pos=1+Math.floor(r()*top);
  let wait=trav(pos,1,top)+DOOR; if(r()<t.busy)wait+=poisson(r,t.stopRate*2)*ST*.5+unif(r,10,40); if(robotBusy)wait+=unif(r,40,90);
- const up=trav(1,F,top)+DOOR+poisson(r,t.stopRate*(F/top))*ST;
+ const up=trav(1,F,top)+DOOR+poisson(r,t.stopRate*t.upF*(F/top))*ST;
  const pos2=1+Math.floor(r()*top);
  const wait2=trav(pos2,F,top)+DOOR+(r()<t.busy?unif(r,10,60):0)+(robotBusy?unif(r,20,60):0);
  const down=trav(F,1,top)+DOOR+poisson(r,t.stopRate*(F/top))*ST;
@@ -255,9 +254,11 @@ function once(r,p,lead){
  // ② 고정 지연: 단지 평균 도보시간(동 구분 없음)으로 호출 시점을 늦춤
  const cf=Math.max(0,(30+45)+5.5-carEst-8);
  const fixWait=Math.max(0,cf+tCar-crew), fixEmpty=Math.max(0,crew-cf-tCar);
- // ③ 제안(AI): 그 동의 지난 출동 10건 기록(차단기→승강기 앞 시각)의 평균으로 학습한 도보시간 — 참값을 모르고 표본에서 추정
- let lw=0; for(let k=0;k<10;k++) lw+=wMean+unif(r,-10,10)+unif(r,3,8); lw/=10;
- const c=Math.max(0,lw-carEst-8);
+ // ③ 제안(AI): 동별 이동시간을 공간정보 경로 + 로봇 운행기록으로 학습 — 참값을 모르고 표본에서 추정
+ // 사전학습: 단지 공간정보 경로거리(동마다 ±20초 오차) + 순찰·짐캐리 로봇 매일 운행기록 30건(사람 걸음으로 환산, 건마다 ±15초) → 출동 기록이 쌓이면 보정
+ const routeOnly=wMean+unif(r,-20,20)+5.5; let lw=0; for(let k=0;k<30;k++) lw+=wMean+unif(r,-15,15)+5.5; lw/=30;
+ const c=Math.max(0,lw-carEst-8), c0=Math.max(0,routeOnly-carEst-8);
+ const r0Wait=Math.max(0,c0+tCar-crew), r0Empty=Math.max(0,crew-c0-tCar);
  const aiWait=Math.max(0,c+tCar-crew), aiEmpty=Math.max(0,crew-c-tCar);
  // ③ 차단기 신호가 없을 때(도보·다른 출입구): 도착 예측(오차 σ)으로 lead초 전 호출
  const eps=normal(r)*p.sigma, ready=-lead+tCar;
@@ -267,7 +268,7 @@ function once(r,p,lead){
  const hold=p.lines>=2;                             // 라인에 승강기 2대 이상일 때만 붙잡아 둠
  const downNew=hold?trav(F,1,top)+DOOR:trav(pos2,F,top)+DOOR+(r()<t.busy?unif(r,10,60):0)+down-trav(F,1,top)-DOOR+trav(F,1,top)+DOOR;
  return {gateNow,gateNew,walk,door,corr,wait,up,wait2,down,newWait,upNew,downNew,recall:empty+trav(pos,1,top),
-   ruleWait,ruleRecall:ruleEmpty+trav(pos,1,top),fixWait,fixRecall:fixEmpty+trav(pos,1,top),aiWait,aiRecall:aiEmpty+trav(pos,1,top),empty,hold};
+   ruleWait,ruleRecall:ruleEmpty+trav(pos,1,top),fixWait,fixRecall:fixEmpty+trav(pos,1,top),aiWait,aiRecall:aiEmpty+trav(pos,1,top),r0Wait,r0Recall:r0Empty+trav(pos,1,top),empty,hold};
 }
 const run=(p,lead,seed=7)=>{const r=rng(seed),a=[];for(let i=0;i<N;i++)a.push(once(r,p,lead));return a};
 function bestLead(p0){const p={...p0,gate:false};let best=null,curve=[];for(let L=0;L<=180;L+=5){const a=run(p,L,11);const tw=mean(a.map(x=>x.newWait)),rb=mean(a.map(x=>x.recall));const c=tw+W_RES*rb;curve.push({L,tw,rb,c});if(!best||c<best.c)best={L,tw,rb,c};}return{best,curve};}
@@ -360,13 +361,14 @@ function update(){
   const emptyS=mean(a.map(x=>x.empty));
   noteNow=`${cx.name} ${F}층 · 병원 이송 포함(${er.dest})`;
   noteNew=(gate?'차단기 통과 신호로 호출(AI가 시점 조정)':`도착 예측으로 ${best.L}초 전 호출`)+` · 승강기가 1층에서 빈 채 기다린 시간 약 ${fmtS(emptyS)}(구급대 대기와 별개) · 들것이 들어가는 승강기 1대 약 ${Math.round(occ)}분 전용`+(lines>=2?'':' (라인 1대: 붙잡지 않음)');
-  const fw=mean(a.map(x=>x.fixWait)),fr=mean(a.map(x=>x.fixRecall)),rw=mean(a.map(x=>x.ruleWait)),rr=mean(a.map(x=>x.ruleRecall)),aw=mean(a.map(x=>x.aiWait)),ar=mean(a.map(x=>x.aiRecall));
+  const fw=mean(a.map(x=>x.fixWait)),fr=mean(a.map(x=>x.fixRecall)),rw=mean(a.map(x=>x.ruleWait)),rr=mean(a.map(x=>x.ruleRecall)),aw=mean(a.map(x=>x.aiWait)),ar=mean(a.map(x=>x.aiRecall)),zw=mean(a.map(x=>x.r0Wait)),zr=mean(a.map(x=>x.r0Recall));
   const pr=run({...p,gate:false},best.L,7), pw=mean(pr.map(x=>x.newWait)), pe=mean(pr.map(x=>x.recall));
   $('cmp').innerHTML=`<thead><tr><th>호출 방식</th><th class="n">구급대가 1층에서 기다린 시간</th><th class="n">승강기가 주민 운행에서 빠진 시간</th></tr></thead><tbody>
    <tr><td>지금: 구급대가 1층에서 버튼</td><td class="n">${fmtS(mean(a.map(x=>x.wait)))}</td><td class="n">0초</td></tr>
    <tr><td>규칙: 차단기 통과 순간 바로 호출</td><td class="n">${fmtS(rw)}</td><td class="n">${fmtS(rr)}</td></tr>
    <tr><td>고정 지연: 단지 평균 도보시간으로 늦춰 호출(동 구분 없음)</td><td class="n">${fmtS(fw)}</td><td class="n">${fmtS(fr)}</td></tr>
-   <tr><td><b>제안: 차단기 신호 + AI 호출 시점(그 동 지난 출동 10건으로 학습한 도보시간·승강기 위치)</b></td><td class="n"><b>${fmtS(aw)}</b></td><td class="n"><b>${fmtS(ar)}</b></td></tr>
+   <tr><td>AI 학습 전: 단지 공간정보 경로거리로만 추정(도입 첫날)</td><td class="n">${fmtS(zw)}</td><td class="n">${fmtS(zr)}</td></tr>
+   <tr><td><b>제안: 차단기 신호 + AI 호출 시점(공간정보 경로 + 로봇 운행기록으로 동별 이동시간 학습·승강기 위치)</b></td><td class="n"><b>${fmtS(aw)}</b></td><td class="n"><b>${fmtS(ar)}</b></td></tr>
    <tr><td>차단기 신호가 없을 때: 도착 예측 ${best.L}초 전 호출(오차 ±${sigma}초)</td><td class="n">${fmtS(pw)}</td><td class="n">${fmtS(pe)}</td></tr></tbody>`;
   const contactNow=nowB.slice(1,5).reduce((s,x)=>s+x[1],0)*60, contactNew=newB.slice(1,5).reduce((s,x)=>s+x[1],0)*60; window._cdiff=contactNow-contactNew;
   pipe.push([0,'119','출동 지령의 단지·동만 통합플랫폼에 전달(신규 연계 항목, 층·호수·이름·증상 제외, 출발 후 삭제)']);
@@ -376,7 +378,7 @@ function update(){
   pipe.push([disp,'단지','차단기 번호판 인식·공동현관 119패스는 지금처럼(이미 시행)']);
   pipe.push([gate?disp:disp-best.L/60,'승강기',(gate?'차단기 통과 신호를 받아, 구급대가 동 입구에 닿을 때에 맞춰':'예측 '+best.L+'초 전')+' 들것이 들어가는 승강기 1대를 1층으로 부르고 문 열어 대기']);
   pipe.push([disp+contactNew/60,'구급대','환자 접촉(지금 '+fmtS(contactNow)+' → 제안 '+fmtS(contactNew)+')']);
-  pipe.push([disp+contactNew/60+treat,'승강기',lines>=2?'처치 동안 환자 층에 붙잡아 둔 승강기로 1층 직행':'라인 승강기가 1대뿐이라 붙잡지 않고, 대원 요청 시 다시 호출']);
+  pipe.push([disp+contactNew/60+treat,'승강기',lines>=2?'처치 동안 환자 층에 붙잡아 둔 승강기로 1층 직행(최대 15분, 넘으면 해제 후 구급대 요청 한 번으로 우선 귀환)':'라인 승강기가 1대뿐이라 붙잡지 않고, 대원 요청 시 다시 호출']);
   pipe.push([disp+contactNew/60+treat+m('downNew'),'119','이송 병원은 지금처럼 119가 정함 — 출발과 함께 선점 해제·기록 학습']);
   drawLead(curve,best);
   $('leadNote').textContent=`현재 조건(${cx.name} ${F}층, ${({peak:'출근',day:'낮',eve:'저녁',night:'밤'})[p.tod]} 시간대, 오차 ±${sigma}초): 최적 선점 ${best.L}초 전, 구급대 평균 대기 ${fmtS(best.tw)}, 승강기가 운행에서 빠진 시간 ${fmtS(best.rb)}.`;
